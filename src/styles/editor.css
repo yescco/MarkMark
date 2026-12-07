@@ -1,0 +1,190 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--mn-bg);
+  color: var(--mn-text);
+  font-family: var(--mn-font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.marknote-editor-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 48px;
+}
+
+.marknote-editor-host {
+  max-width: 780px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+.marknote-prosemirror {
+  outline: none;
+  min-height: calc(100vh - 96px);
+  word-wrap: break-word;
+}
+
+.marknote-prosemirror > :first-child {
+  margin-top: 0;
+}
+
+.marknote-prosemirror h1,
+.marknote-prosemirror h2,
+.marknote-prosemirror h3,
+.marknote-prosemirror h4 {
+  margin: 1.35em 0 0.55em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.marknote-prosemirror h1 {
+  font-size: 1.85em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.marknote-prosemirror h2 {
+  font-size: 1.45em;
+}
+
+.marknote-prosemirror h3 {
+  font-size: 1.2em;
+}
+
+.marknote-prosemirror p {
+  margin: 0.65em 0;
+}
+
+.marknote-prosemirror a {
+  color: var(--mn-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.marknote-prosemirror ul,
+.marknote-prosemirror ol {
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+
+.marknote-prosemirror li[data-item-type='task'] {
+  list-style: none;
+  margin-left: -1.35em;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.marknote-task-checkbox {
+  margin-top: 0.36em;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--mn-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.marknote-task-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.marknote-task-content > p:first-child {
+  margin-top: 0;
+}
+
+.marknote-task-content > p:last-child {
+  margin-bottom: 0;
+}
+
+.marknote-prosemirror li[data-item-type='task'][data-checked='true'] > .marknote-task-content {
+  color: var(--mn-text-muted);
+  text-decoration: line-through;
+}
+
+.marknote-prosemirror blockquote {
+  margin: 0.85em 0;
+  padding: 0.15em 0 0.15em 1em;
+  border-left: 3px solid var(--mn-quote-border);
+  color: var(--mn-text-muted);
+}
+
+.marknote-prosemirror code {
+  font-family: var(--mn-font-mono);
+  font-size: 0.9em;
+  background: var(--mn-code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+
+.marknote-prosemirror pre {
+  margin: 0.9em 0;
+  padding: 12px 14px;
+  background: var(--mn-code-bg);
+  border: 1px solid var(--mn-border);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--mn-font-mono);
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+
+.marknote-prosemirror pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.marknote-prosemirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+  font-size: 0.94em;
+}
+
+.marknote-prosemirror th,
+.marknote-prosemirror td {
+  border: 1px solid var(--mn-border);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.marknote-prosemirror th {
+  background: var(--mn-surface);
+  font-weight: 600;
+}
+
+.marknote-prosemirror hr {
+  border: none;
+  border-top: 1px solid var(--mn-border);
+  margin: 1.4em 0;
+}
+
+.marknote-prosemirror img:not(.ProseMirror-separator) {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.75em 0;
+  border-radius: 4px;
+}

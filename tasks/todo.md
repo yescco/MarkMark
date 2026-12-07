@@ -42,13 +42,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Integrate Milkdown (`@milkdown/core`, `@milkdown/preset-commonmark`, `@milkdown/preset-gfm`, `@milkdown/plugin-history`, `@milkdown/plugin-listener`) into `src/editor/setup.ts` with clean Typora-inspired single-pane CSS typography (`tokens.css`, `editor.css`) and verify lossless Markdown round-tripping.
 
 **Acceptance criteria:**
-- [ ] Headings, bold/italic, links, bullet/ordered lists, task checkboxes, blockquotes, tables, and fenced code blocks render and edit inline in a single pane
-- [ ] `getMarkdown()` / `setMarkdown()` round-trip preserves GFM tables, task lists, `` ```mermaid `` blocks, and `data:image/...;base64,...` image syntax
-- [ ] Editor supports toggling editable vs. read-only mode cleanly
+- [x] Headings, bold/italic, links, bullet/ordered lists, task checkboxes, blockquotes, tables, and fenced code blocks render and edit inline in a single pane
+- [x] `getMarkdown()` / `setMarkdown()` round-trip preserves GFM tables, task lists, `` ```mermaid `` blocks, and `data:image/...;base64,...` image syntax
+- [x] Editor supports toggling editable vs. read-only mode cleanly
 
 **Verification:**
-- [ ] Tests pass: `mise exec -- pnpm test -- tests/editorSetup.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check`
+- [x] Tests pass: `mise exec -- pnpm test -- tests/editorSetup.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check`
 - [ ] Manual check: Typing Markdown shortcuts (`# `, `- [ ] `, `` ``` ``, `> `) converts inline like Typora
 
 **Dependencies:** Task 1

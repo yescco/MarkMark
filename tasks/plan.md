@@ -51,7 +51,7 @@ Task 1 (mise + Tauri v2 + Vite/Vitest scaffold)
 
 ### Phase 1: Foundation & Core File Loop
 - [x] **Task 1**: Scaffold `mise.toml`, Vite + TypeScript + Vitest, and Tauri v2 Rust host
-- [ ] **Task 2**: Implement Typora-style Milkdown GFM editor core and prose styling
+- [x] **Task 2**: Implement Typora-style Milkdown GFM editor core and prose styling
 - [ ] **Task 3**: Implement independent multi-window `.md` opening, path deduplication, and silent auto-save
 
 #### Checkpoint 1: Foundation & `.md` Auto-Save Loop
