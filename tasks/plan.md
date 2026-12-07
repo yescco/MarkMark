@@ -60,21 +60,21 @@ Task 1 (mise + Tauri v2 + Vite/Vitest scaffold)
 
 ### Phase 2: Hot-Exit Scratchpads, Floating Chrome & Source Mode
 - [x] **Task 4**: Implement multi-scratchpad hot-exit session persistence (`session.json` + `Ctrl+N`)
-- [ ] **Task 5**: Build compact custom titlebar with Always-On-Top Pin (`Ctrl+Shift+P`) and Read-Only Lock
-- [ ] **Task 6**: Implement `Ctrl+/` WYSIWYG ↔ raw Markdown source view toggle
+- [x] **Task 5**: Build compact custom titlebar with Always-On-Top Pin (`Ctrl+Shift+P`) and Read-Only Lock
+- [x] **Task 6**: Implement `Ctrl+/` WYSIWYG ↔ raw Markdown source view toggle
 
 #### Checkpoint 2: Scratchpads & Pinned Window UX
-- [ ] All unit tests and checks pass
+- [x] All unit tests and checks pass
 - [ ] Multi-scratchpad hot-exit restores all unclosed scratchpads; pinned window stays on top; read-only lock blocks edits; `Ctrl+/` toggles losslessly
 
 ### Phase 3: Rich Editing & Windows Packaging
-- [ ] **Task 7**: Implement inline Mermaid diagram NodeView (SVG render + click-to-edit)
-- [ ] **Task 8**: Implement Base64 image rendering and clipboard/drop local image → Base64 embedding
-- [ ] **Task 9**: Implement `/` slash command floating menu
-- [ ] **Task 10**: Configure Windows `.md` file association, release build (`pnpm tauri build`), and final E2E verification
+- [x] **Task 7**: Implement inline Mermaid diagram NodeView (SVG render + click-to-edit)
+- [x] **Task 8**: Implement Base64 image rendering and clipboard/drop local image → Base64 embedding
+- [x] **Task 9**: Implement `/` slash command floating menu
+- [x] **Task 10**: Configure Windows `.md` file association, release build (`pnpm tauri build`), and final E2E verification
 
 #### Checkpoint 3: Release Ready
-- [ ] Full Rust & frontend test/lint suites pass with zero warnings
+- [x] Full Rust & frontend test/lint suites pass with zero warnings
 - [ ] Release `.exe` / installer builds cleanly and passes all [SPEC.md](../SPEC.md) success criteria
 
 ## Risks and Mitigations

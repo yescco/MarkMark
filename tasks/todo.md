@@ -130,13 +130,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Replace heavy native window chrome with a compact (`<= 36px`) frameless custom titlebar containing window drag region, document filename/scratchpad title, subtle save-status dot, Always-On-Top Pin toggle (`Ctrl+Shift+P`), Read-Only Lock toggle, and Minimize/Close controls. Ensure Read-Only Lock disables editing and blocks auto-save while active.
 
 **Acceptance criteria:**
-- [ ] Titlebar height is `<= 36px`, draggable, and displays filename (or `Scratchpad`)
-- [ ] Pin button and `Ctrl+Shift+P` toggle Tauri `setAlwaysOnTop` with clear active visual state
-- [ ] Read-Only Lock icon toggles editor editability and suppresses auto-save writes while locked
+- [x] Titlebar height is `<= 36px`, draggable, and displays filename (or `Scratchpad`)
+- [x] Pin button and `Ctrl+Shift+P` toggle Tauri `setAlwaysOnTop` with clear active visual state
+- [x] Read-Only Lock icon toggles editor editability and suppresses auto-save writes while locked
 
 **Verification:**
-- [ ] Tests pass: `mise exec -- pnpm test -- tests/titlebarState.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check`
+- [x] Tests pass: `mise exec -- pnpm test -- tests/titlebarState.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check`
 - [ ] Manual check: Pin a `.md` window above another app, toggle Read-Only Lock, verify typing is blocked and window remains on top
 
 **Dependencies:** Task 3, Task 4
@@ -157,13 +157,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Add `src/editor/sourceToggle.ts` and a titlebar source toggle button + `Ctrl+/` shortcut to switch cleanly between Milkdown WYSIWYG mode and a clean monospace raw Markdown editor, syncing document content bidirectionally and respecting Read-Only Lock and silent auto-save.
 
 **Acceptance criteria:**
-- [ ] `Ctrl+/` and the titlebar source icon toggle between WYSIWYG and raw Markdown text without losing edits
-- [ ] Edits made in raw source mode trigger the same debounced auto-save and reflect immediately when toggling back to WYSIWYG
-- [ ] Read-Only Lock makes the raw source view read-only as well
+- [x] `Ctrl+/` and the titlebar source icon toggle between WYSIWYG and raw Markdown text without losing edits
+- [x] Edits made in raw source mode trigger the same debounced auto-save and reflect immediately when toggling back to WYSIWYG
+- [x] Read-Only Lock makes the raw source view read-only as well
 
 **Verification:**
-- [ ] Tests pass: `mise exec -- pnpm test -- tests/sourceToggle.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check`
+- [x] Tests pass: `mise exec -- pnpm test -- tests/sourceToggle.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check`
 - [ ] Manual check: Toggle `Ctrl+/` on a doc with Mermaid/tables/Base64, edit Markdown directly, toggle back and verify rendered output
 
 **Dependencies:** Task 2, Task 5
@@ -180,7 +180,7 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 4–6
-- [ ] All Rust and Vitest tests pass, `clippy` and `tsc` clean
+- [x] All Rust and Vitest tests pass, `clippy` and `tsc` clean
 - [ ] Multi-scratchpad hot-exit, always-on-top pinning, read-only lock, and `Ctrl+/` source toggle all work end-to-end
 
 ---
@@ -190,13 +190,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Build a custom Milkdown/ProseMirror NodeView (`src/editor/mermaidNode.ts`) for fenced code blocks with `language === "mermaid"`. Render diagrams lazily via `mermaid` 11.x into crisp inline SVG (handling invalid syntax gracefully with an inline error notice), and allow clicking/activating edit mode (when not read-only) to modify raw Mermaid code and re-render on blur/`Escape`.
 
 **Acceptance criteria:**
-- [ ] Opening a `.md` file with `` ```mermaid `` blocks renders inline SVG diagrams automatically
-- [ ] Clicking a rendered diagram (when unlocked) opens its Mermaid source editor; blurring or pressing `Escape` re-renders the SVG and updates Markdown
-- [ ] Invalid Mermaid syntax shows a non-crashing inline error without corrupting the underlying Markdown code block
+- [x] Opening a `.md` file with `` ```mermaid `` blocks renders inline SVG diagrams automatically
+- [x] Clicking a rendered diagram (when unlocked) opens its Mermaid source editor; blurring or pressing `Escape` re-renders the SVG and updates Markdown
+- [x] Invalid Mermaid syntax shows a non-crashing inline error without corrupting the underlying Markdown code block
 
 **Verification:**
-- [ ] Tests pass: `mise exec -- pnpm test -- tests/mermaidNode.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check`
+- [x] Tests pass: `mise exec -- pnpm test -- tests/mermaidNode.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check`
 - [ ] Manual check: Open a requirement `.md` containing flowchart + sequence Mermaid blocks, edit one inline, reload and verify
 
 **Dependencies:** Task 2
@@ -216,13 +216,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Ensure `![alt](data:image/...;base64,...)` images render cleanly inline in WYSIWYG, and add a ProseMirror paste/drop handler (`src/editor/imagePaste.ts`) plus Rust `read_image_as_base64` IPC command so pasting clipboard screenshots or dropping local image files converts them directly into Base64 data URIs embedded in Markdown without creating local image folders or file path references.
 
 **Acceptance criteria:**
-- [ ] Existing `data:image/...;base64,...` images in `.md` files render inline with clean max-width responsive sizing
-- [ ] Pasting an image from clipboard inserts `![image](data:image/png;base64,...)` (or matching MIME) into Markdown
-- [ ] Drag-and-dropping (or pasting) a local `.png`/`.jpg`/`.webp`/`.gif`/`.svg` file converts its bytes via Rust IPC to Base64 data URI and embeds it in Markdown (no local path link inserted)
+- [x] Existing `data:image/...;base64,...` images in `.md` files render inline with clean max-width responsive sizing
+- [x] Pasting an image from clipboard inserts `![image](data:image/png;base64,...)` (or matching MIME) into Markdown
+- [x] Drag-and-dropping (or pasting) a local `.png`/`.jpg`/`.webp`/`.gif`/`.svg` file converts its bytes via Rust IPC to Base64 data URI and embeds it in Markdown (no local path link inserted)
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` and `mise exec -- pnpm test -- tests/imagePaste.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check` and `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` and `mise exec -- pnpm test -- tests/imagePaste.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check` and `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
 - [ ] Manual check: Paste a screenshot and drop a local `.png` into a note, toggle `Ctrl+/` to verify Base64 Markdown syntax, reopen file and verify image renders
 
 **Dependencies:** Task 2, Task 3
@@ -243,13 +243,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Integrate `@milkdown/plugin-slash` with a minimal keyboard-first floating command palette (`src/editor/slashMenu.ts`) triggered when typing `/` at line start or after whitespace, supporting live filtering and `ArrowUp`/`ArrowDown`/`Enter`/`Escape` navigation for Heading 1–3, Bullet List, Ordered List, Task List, Code Block, Mermaid Diagram, Table, Blockquote, and Divider.
 
 **Acceptance criteria:**
-- [ ] Typing `/` opens the floating command menu anchored near the caret without stealing focus improperly
-- [ ] Typing after `/` filters items; `Enter` or click removes the `/query` text and inserts the chosen block (including `` ```mermaid `` block)
-- [ ] `Escape` or Backspace past `/` closes the menu cleanly
+- [x] Typing `/` opens the floating command menu anchored near the caret without stealing focus improperly
+- [x] Typing after `/` filters items; `Enter` or click removes the `/query` text and inserts the chosen block (including `` ```mermaid `` block)
+- [x] `Escape` or Backspace past `/` closes the menu cleanly
 
 **Verification:**
-- [ ] Tests pass: `mise exec -- pnpm test -- tests/slashMenu.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check`
+- [x] Tests pass: `mise exec -- pnpm test -- tests/slashMenu.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check`
 - [ ] Manual check: Use `/` commands to insert heading, task list, table, and Mermaid diagram in one flow
 
 **Dependencies:** Task 2, Task 7
@@ -265,7 +265,7 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 7–9
-- [ ] All unit tests (`cargo test`, `pnpm test`) and lint/type checks (`clippy`, `pnpm check`) pass
+- [x] All unit tests (`cargo test`, `pnpm test`) and lint/type checks (`clippy`, `pnpm check`) pass
 - [ ] Mermaid, Base64 paste/drop, and `/` slash commands all work smoothly together
 
 ---
@@ -275,14 +275,14 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Configure `tauri.conf.json` Windows bundle `fileAssociations` for `.md` / `.markdown`, add a clean minimal app icon, run `mise exec -- pnpm tauri build` to verify release packaging, and perform final end-to-end verification against all [SPEC.md](../SPEC.md) success criteria.
 
 **Acceptance criteria:**
-- [ ] `src-tauri/tauri.conf.json` defines `.md` / `.markdown` file associations for Windows bundle
-- [ ] `mise exec -- pnpm tauri build` completes cleanly and produces runnable Windows binary/installer
-- [ ] Full test & lint suite passes (`cargo test`, `cargo clippy`, `pnpm test`, `pnpm check`)
+- [x] `src-tauri/tauri.conf.json` defines `.md` / `.markdown` file associations for Windows bundle
+- [x] `mise exec -- pnpm tauri build` completes cleanly and produces runnable Windows binary/installer
+- [x] Full test & lint suite passes (`cargo test`, `cargo clippy`, `pnpm test`, `pnpm check`)
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml && mise exec -- pnpm test`
-- [ ] Checks pass: `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings && cargo fmt --manifest-path src-tauri/Cargo.toml --check && mise exec -- pnpm check`
-- [ ] Build succeeds: `mise exec -- pnpm tauri build`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml && mise exec -- pnpm test`
+- [x] Checks pass: `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings && cargo fmt --manifest-path src-tauri/Cargo.toml --check && mise exec -- pnpm check`
+- [x] Build succeeds: `mise exec -- pnpm tauri build`
 - [ ] Manual check: Verify cold launch speed, `.md` open, pin + read-only lock, Mermaid + Base64 paste, `/` slash commands, and multi-scratchpad hot-exit on the built binary
 
 **Dependencies:** Tasks 3–9
