@@ -64,31 +64,27 @@ fn sibling_temp_path(path: &Path) -> PathBuf {
     path.with_file_name(format!(".{file_name}.{pid}.{nanos}.marknote.tmp"))
 }
 
-#[tauri::command]
-pub fn read_markdown_file(path: String) -> Result<String, String> {
+fn require_non_empty_path<'a>(path: &'a str, label: &str) -> Result<&'a Path, String> {
     let trimmed = path.trim();
     if trimmed.is_empty() {
-        return Err("file path must not be empty".to_string());
+        return Err(format!("{label} path must not be empty"));
     }
-    read_text_or_empty(Path::new(trimmed))
+    Ok(Path::new(trimmed))
+}
+
+#[tauri::command]
+pub fn read_markdown_file(path: String) -> Result<String, String> {
+    read_text_or_empty(require_non_empty_path(&path, "file")?)
 }
 
 #[tauri::command]
 pub fn write_markdown_file_atomic(path: String, content: String) -> Result<(), String> {
-    let trimmed = path.trim();
-    if trimmed.is_empty() {
-        return Err("file path must not be empty".to_string());
-    }
-    write_text_atomic(Path::new(trimmed), &content)
+    write_text_atomic(require_non_empty_path(&path, "file")?, &content)
 }
 
 #[tauri::command]
 pub fn open_markdown_window(app: AppHandle, path: String) -> Result<(), String> {
-    let trimmed = path.trim();
-    if trimmed.is_empty() {
-        return Err("file path must not be empty".to_string());
-    }
-    window_mgr::open_or_focus_file_window(&app, Path::new(trimmed))
+    window_mgr::open_or_focus_file_window(&app, require_non_empty_path(&path, "file")?)
 }
 
 #[tauri::command]
@@ -112,6 +108,70 @@ pub fn create_scratchpad_window(
 ) -> Result<(), String> {
     let id = state.create_scratchpad()?;
     window_mgr::open_scratchpad_window(&app, &id)
+}
+
+pub fn encode_base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0];
+        let b1 = if chunk.len() > 1 { chunk[1] } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] } else { 0 };
+
+        out.push(TABLE[(b0 >> 2) as usize] as char);
+        out.push(TABLE[(((b0 & 0x03) << 4) | (b1 >> 4)) as usize] as char);
+        if chunk.len() > 1 {
+            out.push(TABLE[(((b1 & 0x0f) << 2) | (b2 >> 6)) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(TABLE[(b2 & 0x3f) as usize] as char);
+        } else {
+            out.push('=');
+        }
+    }
+    out
+}
+
+pub fn infer_image_mime(path: &Path) -> Option<&'static str> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    match ext.as_str() {
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "gif" => Some("image/gif"),
+        "webp" => Some("image/webp"),
+        "svg" => Some("image/svg+xml"),
+        _ => None,
+    }
+}
+
+const MAX_IMAGE_BYTES: u64 = 25 * 1024 * 1024;
+
+pub fn read_image_file_as_data_url(path: &Path) -> Result<String, String> {
+    let mime = infer_image_mime(path).ok_or_else(|| {
+        format!(
+            "unsupported image extension for {}: expected png, jpg, jpeg, gif, webp, or svg",
+            path.display()
+        )
+    })?;
+    let meta = fs::metadata(path)
+        .map_err(|e| format!("failed to inspect image {}: {e}", path.display()))?;
+    if meta.len() > MAX_IMAGE_BYTES {
+        return Err(format!(
+            "image {} exceeds 25 MB limit ({} bytes)",
+            path.display(),
+            meta.len()
+        ));
+    }
+    let bytes =
+        fs::read(path).map_err(|e| format!("failed to read image {}: {e}", path.display()))?;
+    Ok(format!("data:{mime};base64,{}", encode_base64(&bytes)))
+}
+
+#[tauri::command]
+pub fn read_image_as_base64(path: String) -> Result<String, String> {
+    read_image_file_as_data_url(require_non_empty_path(&path, "image")?)
 }
 
 #[tauri::command]
@@ -166,6 +226,29 @@ mod tests {
             })
             .collect();
         assert!(leftovers.is_empty());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn encodes_base64_and_reads_supported_image_as_data_url() {
+        assert_eq!(encode_base64(b""), "");
+        assert_eq!(encode_base64(b"f"), "Zg==");
+        assert_eq!(encode_base64(b"fo"), "Zm8=");
+        assert_eq!(encode_base64(b"foo"), "Zm9v");
+        assert_eq!(encode_base64(b"foobar"), "Zm9vYmFy");
+
+        let dir = test_temp_dir("image_b64");
+        fs::create_dir_all(&dir).unwrap();
+        let png_path = dir.join("pixel.PNG");
+        fs::write(&png_path, [137_u8, 80, 78, 71]).unwrap();
+
+        let data_url = read_image_file_as_data_url(&png_path).expect("valid png should encode");
+        assert_eq!(data_url, "data:image/png;base64,iVBORw==");
+
+        let txt_path = dir.join("note.txt");
+        fs::write(&txt_path, b"hello").unwrap();
+        assert!(read_image_file_as_data_url(&txt_path).is_err());
 
         let _ = fs::remove_dir_all(&dir);
     }

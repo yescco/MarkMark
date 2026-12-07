@@ -1,12 +1,12 @@
 [package]
-name = "marknote"
+name = "markmark"
 version = "0.1.0"
 description = "Minimal Typora-like Markdown desktop reader and scratchpad"
 authors = ["yescc"]
 edition = "2021"
 
 [lib]
-name = "marknote_lib"
+name = "markmark_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

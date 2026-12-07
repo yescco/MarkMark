@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { getAppTitle, getFileBasename, parseWindowLaunchParams } from '../src/main';
+import {
+  getAppTitle,
+  getFileBasename,
+  installContextMenuBlocker,
+  parseWindowLaunchParams,
+} from '../src/main';
 
-describe('MarkNote bootstrap', () => {
+describe('MarkMark bootstrap', () => {
   it('formats window title with optional document name', () => {
-    expect(getAppTitle()).toBe('MarkNote');
-    expect(getAppTitle('  ')).toBe('MarkNote');
-    expect(getAppTitle('requirements.md')).toBe('requirements.md - MarkNote');
+    expect(getAppTitle()).toBe('MarkMark');
+    expect(getAppTitle('  ')).toBe('MarkMark');
+    expect(getAppTitle('requirements.md')).toBe('requirements.md - MarkMark');
   });
 
   it('parses file and scratchpad window launch parameters', () => {
@@ -23,5 +28,20 @@ describe('MarkNote bootstrap', () => {
       scratchpadId: 'default',
     });
     expect(getFileBasename('D:\\notes\\spec.md')).toBe('spec.md');
+  });
+
+  it('blocks default right-click contextmenu events and cleans up on dispose', () => {
+    const target = new EventTarget();
+    const dispose = installContextMenuBlocker(target);
+
+    const blockedEvent = new Event('contextmenu', { cancelable: true });
+    const notCanceled = target.dispatchEvent(blockedEvent);
+    expect(notCanceled).toBe(false);
+    expect(blockedEvent.defaultPrevented).toBe(true);
+
+    dispose();
+    const afterDisposeEvent = new Event('contextmenu', { cancelable: true });
+    expect(target.dispatchEvent(afterDisposeEvent)).toBe(true);
+    expect(afterDisposeEvent.defaultPrevented).toBe(false);
   });
 });

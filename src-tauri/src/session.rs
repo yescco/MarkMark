@@ -109,10 +109,7 @@ impl SessionManager {
         if guard.data.open_scratchpads.len() != before {
             self.persist_locked(&guard.data)?;
         }
-        let path = self
-            .state_dir
-            .join("scratchpads")
-            .join(format!("{sanitized}.md"));
+        let path = self.scratchpad_file_path(&sanitized)?;
         let _ = fs::remove_file(path);
         Ok(())
     }

@@ -1,18 +1,37 @@
 import './styles/tokens.css';
+import './styles/titlebar.css';
 import './styles/editor.css';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
-import { createMarkNoteEditor } from './editor/setup';
+import {
+  imageAltFromName,
+  inferImageMimeFromPath,
+  insertImagePaths,
+  type ReadImageAsBase64,
+} from './editor/imagePaste';
+import { createMarkNoteEditor, type MarkNoteEditorHandle } from './editor/setup';
+import { createSourceToggleController, type SourceToggleController } from './editor/sourceToggle';
 import { createAutoSaveController } from './persistence/autoSave';
+import { createTitlebarController } from './window/titlebar';
 
 export function getAppTitle(documentName?: string): string {
   const trimmed = documentName?.trim();
-  return trimmed ? `${trimmed} - MarkNote` : 'MarkNote';
+  return trimmed ? `${trimmed} - MarkMark` : 'MarkMark';
 }
 
 export function getFileBasename(filePath: string): string {
   const parts = filePath.split(/[\\/]/).filter(Boolean);
   return parts.at(-1) ?? filePath;
+}
+
+export function installContextMenuBlocker(target: EventTarget): () => void {
+  const handleContextMenu = (event: Event): void => {
+    event.preventDefault();
+  };
+  target.addEventListener('contextmenu', handleContextMenu, { capture: true });
+  return () => {
+    target.removeEventListener('contextmenu', handleContextMenu, { capture: true });
+  };
 }
 
 export interface WindowLaunchParams {
@@ -50,12 +69,15 @@ async function bootstrap(): Promise<void> {
 
   const launch = parseWindowLaunchParams(window.location.search);
   const tauri = isTauriRuntime();
+  const appWindow = tauri ? getCurrentWebviewWindow() : null;
 
   let initialMarkdown = '';
-  let displayName: string | undefined;
+  let displayName: string;
+  let subtitle: string | undefined;
 
   if (launch.mode === 'file' && launch.filePath) {
     displayName = getFileBasename(launch.filePath);
+    subtitle = launch.filePath;
     if (tauri) {
       initialMarkdown = await invoke<string>('read_markdown_file', {
         path: launch.filePath,
@@ -73,6 +95,45 @@ async function bootstrap(): Promise<void> {
   document.title = getAppTitle(displayName);
 
   root.innerHTML = '';
+
+  let readOnly = false;
+  let editor: MarkNoteEditorHandle | null = null;
+  let sourceToggle: SourceToggleController | null = null;
+
+  const titlebar = createTitlebarController({
+    container: root,
+    title: displayName,
+    subtitle,
+    onPinChange: async (pinned) => {
+      if (appWindow) {
+        await appWindow.setAlwaysOnTop(pinned);
+      }
+    },
+    onReadOnlyChange: (nextReadOnly) => {
+      readOnly = nextReadOnly;
+      if (sourceToggle) {
+        sourceToggle.setReadOnly(nextReadOnly);
+      } else {
+        editor?.setReadOnly(nextReadOnly);
+      }
+    },
+    onSourceModeChange: async (enabled) => {
+      if (sourceToggle) {
+        await sourceToggle.setSourceMode(enabled);
+      }
+    },
+    onMinimize: async () => {
+      if (appWindow) {
+        await appWindow.minimize();
+      }
+    },
+    onClose: async () => {
+      if (appWindow) {
+        await appWindow.close();
+      }
+    },
+  });
+
   const scrollContainer = document.createElement('main');
   scrollContainer.className = 'marknote-editor-scroll';
 
@@ -82,11 +143,13 @@ async function bootstrap(): Promise<void> {
   scrollContainer.appendChild(editorHost);
   root.appendChild(scrollContainer);
 
-  let editorReadOnly = false;
   const autoSave = createAutoSaveController({
     delayMs: 350,
     initialContent: initialMarkdown,
-    isReadOnly: () => editorReadOnly,
+    isReadOnly: () => readOnly,
+    onStatusChange: (status) => {
+      titlebar.setSaveStatus(status);
+    },
     onSave: async (content) => {
       if (!tauri) {
         return;
@@ -105,11 +168,38 @@ async function bootstrap(): Promise<void> {
     },
   });
 
-  const editor = await createMarkNoteEditor({
+  const readImageAsBase64: ReadImageAsBase64 | undefined = tauri
+    ? (path: string) => invoke<string>('read_image_as_base64', { path })
+    : undefined;
+
+  editor = await createMarkNoteEditor({
     root: editorHost,
     initialMarkdown,
+    readOnly,
+    readImageAsBase64,
     onChange: (markdown) => {
-      editorReadOnly = editor.isReadOnly();
+      if (readOnly) {
+        return;
+      }
+      autoSave.scheduleSave(markdown);
+    },
+    onBlur: () => {
+      if (!readOnly && sourceToggle) {
+        autoSave.scheduleSave(sourceToggle.getMarkdown());
+      }
+      void autoSave.flush().catch(() => undefined);
+    },
+  });
+
+  sourceToggle = createSourceToggleController({
+    container: scrollContainer,
+    editorHost,
+    editor,
+    readOnly,
+    onChange: (markdown) => {
+      if (readOnly) {
+        return;
+      }
       autoSave.scheduleSave(markdown);
     },
     onBlur: () => {
@@ -117,7 +207,21 @@ async function bootstrap(): Promise<void> {
     },
   });
 
+  const flushLatestAutoSave = async (): Promise<void> => {
+    if (!readOnly && sourceToggle) {
+      autoSave.scheduleSave(sourceToggle.getMarkdown());
+    }
+    await autoSave.flush();
+  };
+
+  if (editor.isReadOnly() !== readOnly) {
+    editor.setReadOnly(readOnly);
+  }
+
   window.addEventListener('keydown', (event) => {
+    if (titlebar.handleKeyDown(event)) {
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
       if (event.key.toLowerCase() === 'n') {
         event.preventDefault();
@@ -129,11 +233,47 @@ async function bootstrap(): Promise<void> {
   });
 
   window.addEventListener('blur', () => {
-    void autoSave.flush().catch(() => undefined);
+    void flushLatestAutoSave().catch(() => undefined);
   });
 
-  if (tauri) {
-    const appWindow = getCurrentWebviewWindow();
+  if (appWindow) {
+    if (readImageAsBase64) {
+      await appWindow.onDragDropEvent(async (event) => {
+        if (event.payload.type !== 'drop' || readOnly || !editor) {
+          return;
+        }
+        const imagePaths = event.payload.paths.filter(
+          (p) => inferImageMimeFromPath(p) !== null,
+        );
+        if (imagePaths.length === 0) {
+          return;
+        }
+        try {
+          if (sourceToggle?.isSourceMode()) {
+            const snippets: string[] = [];
+            for (const imagePath of imagePaths) {
+              const dataUrl = await readImageAsBase64(imagePath);
+              snippets.push(`![${imageAltFromName(imagePath)}](${dataUrl})`);
+            }
+            const textarea = scrollContainer.querySelector<HTMLTextAreaElement>(
+              '.marknote-source-editor',
+            );
+            if (textarea && snippets.length > 0) {
+              const start = textarea.selectionStart ?? textarea.value.length;
+              const end = textarea.selectionEnd ?? start;
+              const insertion = snippets.join('\n');
+              textarea.setRangeText(insertion, start, end, 'end');
+              textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            return;
+          }
+          await insertImagePaths(editor.getView(), imagePaths, readImageAsBase64);
+        } catch (err) {
+          console.error('Failed to embed dropped image:', err);
+        }
+      });
+    }
+
     let closing = false;
     await appWindow.onCloseRequested(async (event) => {
       if (closing) {
@@ -142,7 +282,7 @@ async function bootstrap(): Promise<void> {
       closing = true;
       event.preventDefault();
       try {
-        await autoSave.flush();
+        await flushLatestAutoSave();
         if (launch.mode === 'scratchpad') {
           await invoke('prepare_scratchpad_close', {
             id: launch.scratchpadId,
@@ -152,6 +292,8 @@ async function bootstrap(): Promise<void> {
         console.error('Failed to flush auto-save on close:', err);
       } finally {
         autoSave.dispose();
+        sourceToggle?.destroy();
+        titlebar.destroy();
         await appWindow.destroy();
       }
     });
@@ -159,5 +301,6 @@ async function bootstrap(): Promise<void> {
 }
 
 if (typeof document !== 'undefined') {
+  installContextMenuBlocker(document);
   void bootstrap();
 }

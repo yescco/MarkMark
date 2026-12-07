@@ -7,8 +7,8 @@ use tauri::Manager;
 
 pub fn format_window_title(document_name: Option<&str>) -> String {
     match document_name.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(name) => format!("{name} - MarkNote"),
-        None => "MarkNote".to_string(),
+        Some(name) => format!("{name} - MarkMark"),
+        None => "MarkMark".to_string(),
     }
 }
 
@@ -25,7 +25,7 @@ pub fn run() {
             let state_dir = app
                 .path()
                 .app_data_dir()
-                .unwrap_or_else(|_| std::env::temp_dir().join("marknote"));
+                .unwrap_or_else(|_| std::env::temp_dir().join("markmark"));
 
             let session_manager =
                 session::SessionManager::load(state_dir.clone()).map_err(std::io::Error::other)?;
@@ -87,10 +87,11 @@ pub fn run() {
             commands::read_scratchpad,
             commands::write_scratchpad,
             commands::create_scratchpad_window,
-            commands::prepare_scratchpad_close
+            commands::prepare_scratchpad_close,
+            commands::read_image_as_base64
         ])
         .run(tauri::generate_context!())
-        .expect("error while running MarkNote");
+        .expect("error while running MarkMark");
 }
 
 #[cfg(test)]
@@ -99,8 +100,8 @@ mod tests {
 
     #[test]
     fn formats_default_and_document_titles() {
-        assert_eq!(format_window_title(None), "MarkNote");
-        assert_eq!(format_window_title(Some("  ")), "MarkNote");
-        assert_eq!(format_window_title(Some("spec.md")), "spec.md - MarkNote");
+        assert_eq!(format_window_title(None), "MarkMark");
+        assert_eq!(format_window_title(Some("  ")), "MarkMark");
+        assert_eq!(format_window_title(Some("spec.md")), "spec.md - MarkMark");
     }
 }
