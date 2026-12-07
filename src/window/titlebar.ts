@@ -2,6 +2,13 @@ import type { SaveStatus } from '../persistence/autoSave';
 
 export const TITLEBAR_HEIGHT_PX = 34;
 
+export type UpdatePhase = 'idle' | 'available' | 'downloading';
+
+export interface UpdateStatus {
+  status: UpdatePhase;
+  version?: string | null;
+}
+
 export interface TitlebarState {
   title: string;
   subtitle?: string;
@@ -9,6 +16,7 @@ export interface TitlebarState {
   readOnly: boolean;
   sourceMode: boolean;
   saveStatus: SaveStatus;
+  updateStatus: UpdateStatus;
 }
 
 export interface TitlebarControllerOptions {
@@ -19,9 +27,11 @@ export interface TitlebarControllerOptions {
   initialReadOnly?: boolean;
   initialSourceMode?: boolean;
   initialSaveStatus?: SaveStatus;
+  initialUpdateStatus?: UpdateStatus;
   onPinChange?: (pinned: boolean) => void | Promise<void>;
   onReadOnlyChange?: (readOnly: boolean) => void;
   onSourceModeChange?: (sourceMode: boolean) => void | Promise<void>;
+  onUpdateClick?: () => void | Promise<void>;
   onMinimize?: () => void | Promise<void>;
   onClose?: () => void | Promise<void>;
 }
@@ -30,6 +40,7 @@ export interface TitlebarController {
   getState: () => TitlebarState;
   setTitle: (title: string, subtitle?: string) => void;
   setSaveStatus: (status: SaveStatus) => void;
+  setUpdateStatus: (updateStatus: UpdateStatus) => void;
   setPinned: (pinned: boolean) => Promise<void>;
   togglePin: () => Promise<boolean>;
   setReadOnly: (readOnly: boolean) => void;
@@ -151,6 +162,22 @@ function getSourceIconPaths(): Array<{ d: string; fill?: boolean }> {
   ];
 }
 
+function getUpdateIconPaths(): Array<{ d: string; fill?: boolean }> {
+  return [
+    { d: 'M8 2.8v6.8' },
+    { d: 'M5.3 7L8 9.8 10.7 7' },
+    { d: 'M3.5 12.6h9' },
+  ];
+}
+
+function formatUpdateVersionLabel(version?: string | null): string {
+  const trimmed = version?.trim();
+  if (!trimmed) {
+    return 'new version';
+  }
+  return trimmed.startsWith('v') || trimmed.startsWith('V') ? trimmed : `v${trimmed}`;
+}
+
 export function createTitlebarController(options: TitlebarControllerOptions): TitlebarController {
   let state: TitlebarState = {
     title: options.title.trim() || 'MarkMark',
@@ -159,6 +186,12 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
     readOnly: options.initialReadOnly ?? false,
     sourceMode: options.initialSourceMode ?? false,
     saveStatus: options.initialSaveStatus ?? 'saved',
+    updateStatus: options.initialUpdateStatus
+      ? {
+          status: options.initialUpdateStatus.status,
+          version: options.initialUpdateStatus.version ?? undefined,
+        }
+      : { status: 'idle' },
   };
 
   const header = document.createElement('header');
@@ -188,6 +221,9 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
   const actions = document.createElement('div');
   actions.className = 'marknote-titlebar-actions';
 
+  const updateButton = createTitlebarButton('update', 'Update available', {
+    paths: getUpdateIconPaths(),
+  });
   const sourceButton = createTitlebarButton('source', 'Toggle Markdown source view', {
     paths: getSourceIconPaths(),
   });
@@ -207,7 +243,15 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
     paths: [{ d: 'M4 4l8 8' }, { d: 'M12 4l-8 8' }],
   });
 
-  actions.append(sourceButton, pinButton, lockButton, separator, minimizeButton, closeButton);
+  actions.append(
+    updateButton,
+    sourceButton,
+    pinButton,
+    lockButton,
+    separator,
+    minimizeButton,
+    closeButton,
+  );
   header.append(dragRegion, actions);
   options.container.appendChild(header);
 
@@ -244,6 +288,22 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
     lockButton.title = state.readOnly ? 'Unlock editing' : 'Lock read-only';
     setButtonIcon(lockButton, getLockIconPaths(state.readOnly));
     readOnlyPill.hidden = !state.readOnly;
+
+    const updatePhase = state.updateStatus.status;
+    updateButton.hidden = updatePhase === 'idle';
+    updateButton.disabled = updatePhase === 'downloading';
+    updateButton.dataset.status = updatePhase;
+    if (updatePhase === 'downloading') {
+      updateButton.title = 'Downloading update...';
+      updateButton.setAttribute('aria-label', 'Downloading update');
+    } else if (updatePhase === 'available') {
+      const versionLabel = formatUpdateVersionLabel(state.updateStatus.version);
+      updateButton.title = `Update to ${versionLabel}`;
+      updateButton.setAttribute('aria-label', `Update to ${versionLabel}`);
+    } else {
+      updateButton.removeAttribute('title');
+      updateButton.setAttribute('aria-label', 'Update available');
+    }
   };
 
   syncDom();
@@ -262,6 +322,24 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
       return;
     }
     state = { ...state, saveStatus };
+    syncDom();
+  };
+
+  const setUpdateStatus = (updateStatus: UpdateStatus): void => {
+    const nextVersion = updateStatus.version?.trim() || undefined;
+    if (
+      state.updateStatus.status === updateStatus.status &&
+      state.updateStatus.version === nextVersion
+    ) {
+      return;
+    }
+    state = {
+      ...state,
+      updateStatus: {
+        status: updateStatus.status,
+        version: nextVersion,
+      },
+    };
     syncDom();
   };
 
@@ -328,6 +406,13 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
     }
   };
 
+  const handleUpdateClick = (): void => {
+    if (state.updateStatus.status !== 'available') {
+      return;
+    }
+    runLogged('install update', () => options.onUpdateClick?.());
+  };
+
   const handleSourceClick = (): void => {
     runLogged('toggle source view', toggleSourceMode);
   };
@@ -348,6 +433,7 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
     runLogged('close window', () => options.onClose?.());
   };
 
+  updateButton.addEventListener('click', handleUpdateClick);
   sourceButton.addEventListener('click', handleSourceClick);
   pinButton.addEventListener('click', handlePinClick);
   lockButton.addEventListener('click', handleLockClick);
@@ -371,6 +457,7 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
   };
 
   const destroy = (): void => {
+    updateButton.removeEventListener('click', handleUpdateClick);
     sourceButton.removeEventListener('click', handleSourceClick);
     pinButton.removeEventListener('click', handlePinClick);
     lockButton.removeEventListener('click', handleLockClick);
@@ -380,9 +467,13 @@ export function createTitlebarController(options: TitlebarControllerOptions): Ti
   };
 
   return {
-    getState: (): TitlebarState => ({ ...state }),
+    getState: (): TitlebarState => ({
+      ...state,
+      updateStatus: { ...state.updateStatus },
+    }),
     setTitle,
     setSaveStatus,
+    setUpdateStatus,
     setPinned,
     togglePin,
     setReadOnly,

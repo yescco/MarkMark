@@ -215,4 +215,44 @@ describe('titlebarState', () => {
     titlebar = null;
     expect(container.querySelector('.marknote-titlebar')).toBeNull();
   });
+
+  it('shows icon-only update button only when an update is available and guards duplicate clicks', async () => {
+    const onUpdateClick = vi.fn(async () => undefined);
+
+    titlebar = createTitlebarController({
+      container,
+      title: 'notes.md',
+      onUpdateClick,
+    });
+
+    const updateBtn = container.querySelector<HTMLButtonElement>('[data-action="update"]');
+    expect(updateBtn).not.toBeNull();
+    expect(updateBtn?.hidden).toBe(true);
+    expect(updateBtn?.textContent).toBe('');
+    expect(updateBtn?.dataset.status).toBe('idle');
+
+    updateBtn?.click();
+    expect(onUpdateClick).not.toHaveBeenCalled();
+
+    titlebar.setUpdateStatus({ status: 'available', version: '0.1.2' });
+    expect(updateBtn?.hidden).toBe(false);
+    expect(updateBtn?.disabled).toBe(false);
+    expect(updateBtn?.dataset.status).toBe('available');
+    expect(updateBtn?.title).toBe('Update to v0.1.2');
+
+    updateBtn?.click();
+    await Promise.resolve();
+    expect(onUpdateClick).toHaveBeenCalledTimes(1);
+
+    titlebar.setUpdateStatus({ status: 'downloading', version: '0.1.2' });
+    expect(updateBtn?.hidden).toBe(false);
+    expect(updateBtn?.disabled).toBe(true);
+    expect(updateBtn?.title).toBe('Downloading update...');
+
+    updateBtn?.click();
+    expect(onUpdateClick).toHaveBeenCalledTimes(1);
+
+    titlebar.setUpdateStatus({ status: 'idle' });
+    expect(updateBtn?.hidden).toBe(true);
+  });
 });

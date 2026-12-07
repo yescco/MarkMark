@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/titlebar.css';
 import './styles/editor.css';
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
   imageAltFromName,
@@ -12,7 +13,7 @@ import {
 import { createMarkNoteEditor, type MarkNoteEditorHandle } from './editor/setup';
 import { createSourceToggleController, type SourceToggleController } from './editor/sourceToggle';
 import { createAutoSaveController } from './persistence/autoSave';
-import { createTitlebarController } from './window/titlebar';
+import { createTitlebarController, type UpdateStatus } from './window/titlebar';
 
 export function getAppTitle(documentName?: string): string {
   const trimmed = documentName?.trim();
@@ -120,6 +121,11 @@ async function bootstrap(): Promise<void> {
     onSourceModeChange: async (enabled) => {
       if (sourceToggle) {
         await sourceToggle.setSourceMode(enabled);
+      }
+    },
+    onUpdateClick: async () => {
+      if (tauri) {
+        await invoke('install_update');
       }
     },
     onMinimize: async () => {
@@ -237,6 +243,35 @@ async function bootstrap(): Promise<void> {
   });
 
   if (appWindow) {
+    const unlistenUpdateStatus = await listen<UpdateStatus>(
+      'markmark://update-status',
+      (event) => {
+        titlebar.setUpdateStatus(event.payload);
+      },
+    );
+
+    const unlistenFlushBeforeUpdate = await listen<{ requestId: number }>(
+      'markmark://flush-before-update',
+      async (event) => {
+        try {
+          await flushLatestAutoSave();
+        } catch (err) {
+          console.error('Failed to flush auto-save before update:', err);
+        } finally {
+          await invoke('ack_update_flush', {
+            requestId: event.payload.requestId,
+            windowLabel: appWindow.label,
+          }).catch(() => undefined);
+        }
+      },
+    );
+
+    void invoke<UpdateStatus>('get_update_status')
+      .then((status) => {
+        titlebar.setUpdateStatus(status);
+      })
+      .catch(() => undefined);
+
     if (readImageAsBase64) {
       await appWindow.onDragDropEvent(async (event) => {
         if (event.payload.type !== 'drop' || readOnly || !editor) {
@@ -291,6 +326,8 @@ async function bootstrap(): Promise<void> {
       } catch (err) {
         console.error('Failed to flush auto-save on close:', err);
       } finally {
+        unlistenUpdateStatus();
+        unlistenFlushBeforeUpdate();
         autoSave.dispose();
         sourceToggle?.destroy();
         titlebar.destroy();

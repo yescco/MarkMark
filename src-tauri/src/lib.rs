@@ -1,6 +1,7 @@
 mod commands;
 mod session;
 mod single_instance;
+mod updater;
 mod window_mgr;
 
 use tauri::Manager;
@@ -15,6 +16,7 @@ pub fn format_window_title(document_name: Option<&str>) -> String {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let cwd = std::env::current_dir().unwrap_or_default();
             let raw_args: Vec<String> = std::env::args_os()
@@ -30,6 +32,7 @@ pub fn run() {
             let session_manager =
                 session::SessionManager::load(state_dir.clone()).map_err(std::io::Error::other)?;
             app.manage(session_manager);
+            app.manage(updater::UpdaterManager::new());
 
             let app_handle = app.handle().clone();
             match single_instance::acquire_or_forward(
@@ -78,6 +81,8 @@ pub fn run() {
                 }
             }
 
+            updater::spawn_startup_check(app.handle().clone());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -88,7 +93,10 @@ pub fn run() {
             commands::write_scratchpad,
             commands::create_scratchpad_window,
             commands::prepare_scratchpad_close,
-            commands::read_image_as_base64
+            commands::read_image_as_base64,
+            updater::get_update_status,
+            updater::install_update,
+            updater::ack_update_flush
         ])
         .run(tauri::generate_context!())
         .expect("error while running MarkMark");
