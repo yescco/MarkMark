@@ -90,6 +90,20 @@ pub fn build_scratchpad_window_url(id: &str) -> String {
     )
 }
 
+fn configure_window_builder<'a>(
+    app: &'a AppHandle,
+    label: String,
+    title: String,
+    url: String,
+) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .title(title)
+        .inner_size(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
+        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        .resizable(true)
+        .decorations(false)
+}
+
 pub fn open_or_focus_file_window(app: &AppHandle, path: &Path) -> Result<(), String> {
     let normalized = normalize_file_path(path);
     let label = file_window_label(&normalized);
@@ -109,11 +123,7 @@ pub fn open_or_focus_file_window(app: &AppHandle, path: &Path) -> Result<(), Str
     let title = crate::format_window_title(Some(file_name));
     let url = build_file_window_url(&normalized);
 
-    WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
-        .title(title)
-        .inner_size(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
-        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
-        .resizable(true)
+    configure_window_builder(app, label, title, url)
         .build()
         .map_err(|e| format!("failed to create file window: {e}"))?;
 
@@ -131,11 +141,7 @@ pub fn open_scratchpad_window(app: &AppHandle, id: &str) -> Result<(), String> {
     }
 
     let url = build_scratchpad_window_url(id);
-    WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
-        .title("Scratchpad - MarkNote")
-        .inner_size(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
-        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
-        .resizable(true)
+    configure_window_builder(app, label, "Scratchpad - MarkMark".to_string(), url)
         .build()
         .map_err(|e| format!("failed to create scratchpad window: {e}"))?;
 

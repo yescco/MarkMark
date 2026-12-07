@@ -1,0 +1,145 @@
+.marknote-titlebar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: var(--mn-titlebar-height, 34px);
+  min-height: var(--mn-titlebar-height, 34px);
+  max-height: var(--mn-titlebar-height, 34px);
+  background: var(--mn-surface);
+  border-bottom: 1px solid var(--mn-border);
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
+}
+
+.marknote-titlebar-drag {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  cursor: default;
+}
+
+.marknote-save-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--mn-status-saved);
+  opacity: 0.45;
+  transition: background-color 140ms ease, opacity 140ms ease, transform 140ms ease;
+}
+
+.marknote-save-dot[data-status='dirty'] {
+  background: var(--mn-status-dirty);
+  opacity: 1;
+}
+
+.marknote-save-dot[data-status='saving'] {
+  background: var(--mn-accent);
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.marknote-save-dot[data-status='error'] {
+  background: var(--mn-status-error);
+  opacity: 1;
+}
+
+.marknote-titlebar-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mn-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.marknote-titlebar-ro-pill {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--mn-lock-accent);
+  background: var(--mn-lock-soft);
+}
+
+.marknote-titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 2px;
+  flex-shrink: 0;
+}
+
+.marknote-titlebar-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--mn-border);
+}
+
+.marknote-titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--mn-text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.marknote-titlebar-btn:hover {
+  background: var(--mn-surface-hover);
+  color: var(--mn-text);
+}
+
+.marknote-titlebar-btn:focus-visible {
+  outline: 1.5px solid var(--mn-accent);
+  outline-offset: -1.5px;
+}
+
+.marknote-titlebar-btn--source[data-active='true'],
+.marknote-titlebar-btn--pin[data-active='true'] {
+  color: var(--mn-accent);
+  background: var(--mn-accent-soft);
+}
+
+.marknote-titlebar-btn--source[data-active='true']:hover,
+.marknote-titlebar-btn--pin[data-active='true']:hover {
+  color: var(--mn-accent);
+  background: var(--mn-accent-soft);
+}
+
+.marknote-titlebar-btn--lock[data-active='true'] {
+  color: var(--mn-lock-accent);
+  background: var(--mn-lock-soft);
+}
+
+.marknote-titlebar-btn--lock[data-active='true']:hover {
+  color: var(--mn-lock-accent);
+  background: var(--mn-lock-soft);
+}
+
+.marknote-titlebar-btn--close:hover {
+  background: var(--mn-close-hover-bg);
+  color: var(--mn-close-hover-fg);
+}
+
+.marknote-titlebar-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+}
