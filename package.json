@@ -1,5 +1,5 @@
 {
-  "name": "marknote",
+  "name": "markmark",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -15,11 +15,13 @@
     "@milkdown/core": "^7.23.1",
     "@milkdown/plugin-history": "^7.23.1",
     "@milkdown/plugin-listener": "^7.23.1",
+    "@milkdown/plugin-slash": "^7.23.1",
     "@milkdown/preset-commonmark": "^7.23.1",
     "@milkdown/preset-gfm": "^7.23.1",
     "@milkdown/prose": "^7.23.1",
     "@milkdown/utils": "^7.23.1",
-    "@tauri-apps/api": "^2.5.0"
+    "@tauri-apps/api": "^2.5.0",
+    "mermaid": "^11.17.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
