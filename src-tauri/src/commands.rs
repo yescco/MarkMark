@@ -3,8 +3,9 @@ use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager, State};
 
+use crate::session::SessionManager;
 use crate::window_mgr;
 
 pub fn write_text_atomic(path: &Path, content: &str) -> Result<(), String> {
@@ -88,6 +89,39 @@ pub fn open_markdown_window(app: AppHandle, path: String) -> Result<(), String> 
         return Err("file path must not be empty".to_string());
     }
     window_mgr::open_or_focus_file_window(&app, Path::new(trimmed))
+}
+
+#[tauri::command]
+pub fn read_scratchpad(state: State<'_, SessionManager>, id: String) -> Result<String, String> {
+    state.read_scratchpad(&id)
+}
+
+#[tauri::command]
+pub fn write_scratchpad(
+    state: State<'_, SessionManager>,
+    id: String,
+    content: String,
+) -> Result<(), String> {
+    state.write_scratchpad(&id, &content)
+}
+
+#[tauri::command]
+pub fn create_scratchpad_window(
+    app: AppHandle,
+    state: State<'_, SessionManager>,
+) -> Result<(), String> {
+    let id = state.create_scratchpad()?;
+    window_mgr::open_scratchpad_window(&app, &id)
+}
+
+#[tauri::command]
+pub fn prepare_scratchpad_close(
+    app: AppHandle,
+    state: State<'_, SessionManager>,
+    id: String,
+) -> Result<(), String> {
+    let total_open_windows = app.webview_windows().len();
+    state.handle_scratchpad_closing(&id, total_open_windows)
 }
 
 #[cfg(test)]

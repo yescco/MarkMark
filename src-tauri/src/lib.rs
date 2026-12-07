@@ -1,4 +1,5 @@
 mod commands;
+mod session;
 mod single_instance;
 mod window_mgr;
 
@@ -26,6 +27,10 @@ pub fn run() {
                 .app_data_dir()
                 .unwrap_or_else(|_| std::env::temp_dir().join("marknote"));
 
+            let session_manager =
+                session::SessionManager::load(state_dir.clone()).map_err(std::io::Error::other)?;
+            app.manage(session_manager);
+
             let app_handle = app.handle().clone();
             match single_instance::acquire_or_forward(
                 &state_dir,
@@ -34,7 +39,12 @@ pub fn run() {
                     let handle = app_handle.clone();
                     let _ = app_handle.run_on_main_thread(move || {
                         if forwarded_paths.is_empty() {
-                            let _ = window_mgr::open_scratchpad_window(&handle, "default");
+                            let session_state = handle.state::<session::SessionManager>();
+                            if let Ok(ids) = session_state.ensure_startup_scratchpads() {
+                                for id in ids {
+                                    let _ = window_mgr::open_scratchpad_window(&handle, &id);
+                                }
+                            }
                         } else {
                             for path in forwarded_paths {
                                 let _ = window_mgr::open_or_focus_file_window(&handle, &path);
@@ -55,7 +65,13 @@ pub fn run() {
             }
 
             if initial_paths.is_empty() {
-                window_mgr::open_scratchpad_window(app.handle(), "default")?;
+                let ids = app
+                    .state::<session::SessionManager>()
+                    .ensure_startup_scratchpads()
+                    .map_err(std::io::Error::other)?;
+                for id in ids {
+                    window_mgr::open_scratchpad_window(app.handle(), &id)?;
+                }
             } else {
                 for path in initial_paths {
                     window_mgr::open_or_focus_file_window(app.handle(), &path)?;
@@ -67,7 +83,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::read_markdown_file,
             commands::write_markdown_file_atomic,
-            commands::open_markdown_window
+            commands::open_markdown_window,
+            commands::read_scratchpad,
+            commands::write_scratchpad,
+            commands::create_scratchpad_window,
+            commands::prepare_scratchpad_close
         ])
         .run(tauri::generate_context!())
         .expect("error while running MarkNote");

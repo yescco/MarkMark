@@ -103,13 +103,13 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Description:** Add `%APPDATA%/marknote/session.json` and `%APPDATA%/marknote/scratchpads/<id>.md` persistence in Rust so launching without file arguments restores all unclosed scratchpad windows (or opens one fresh scratchpad if none exist). Support `Ctrl+N` to spawn a new independent scratchpad window, removing closed scratchpads from `session.json` only when other windows remain open so closing the app/last window preserves all active scratchpads.
 
 **Acceptance criteria:**
-- [ ] Launching with no CLI args restores all active scratchpad IDs from `session.json` into independent windows (or opens 1 new scratchpad on first run)
-- [ ] Pressing `Ctrl+N` opens a new tracked scratchpad window and saves its content independently
-- [ ] Closing a non-last scratchpad window removes it from `session.json`; closing the last window / quitting preserves all unclosed scratchpad windows for next launch without dialogs
+- [x] Launching with no CLI args restores all active scratchpad IDs from `session.json` into independent windows (or opens 1 new scratchpad on first run)
+- [x] Pressing `Ctrl+N` opens a new tracked scratchpad window and saves its content independently
+- [x] Closing a non-last scratchpad window removes it from `session.json`; closing the last window / quitting preserves all unclosed scratchpad windows for next launch without dialogs
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` (unit tests for `session.json` transitions: first launch, `Ctrl+N`, close non-last, close last)
-- [ ] Checks pass: `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` and `mise exec -- pnpm check`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` (unit tests for `session.json` transitions: first launch, `Ctrl+N`, close non-last, close last)
+- [x] Checks pass: `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` and `mise exec -- pnpm check`
 - [ ] Manual check: Open 2 scratchpads, edit both, quit/close last window, relaunch and verify both restore with exact text
 
 **Dependencies:** Task 3

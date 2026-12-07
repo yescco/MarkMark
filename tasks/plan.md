@@ -59,7 +59,7 @@ Task 1 (mise + Tauri v2 + Vite/Vitest scaffold)
 - [ ] Passing a `.md` path opens an independent window, edits round-trip cleanly, and auto-saves silently on close
 
 ### Phase 2: Hot-Exit Scratchpads, Floating Chrome & Source Mode
-- [ ] **Task 4**: Implement multi-scratchpad hot-exit session persistence (`session.json` + `Ctrl+N`)
+- [x] **Task 4**: Implement multi-scratchpad hot-exit session persistence (`session.json` + `Ctrl+N`)
 - [ ] **Task 5**: Build compact custom titlebar with Always-On-Top Pin (`Ctrl+Shift+P`) and Read-Only Lock
 - [ ] **Task 6**: Implement `Ctrl+/` WYSIWYG ↔ raw Markdown source view toggle
 

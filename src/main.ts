@@ -63,6 +63,11 @@ async function bootstrap(): Promise<void> {
     }
   } else {
     displayName = 'Scratchpad';
+    if (tauri) {
+      initialMarkdown = await invoke<string>('read_scratchpad', {
+        id: launch.scratchpadId,
+      });
+    }
   }
 
   document.title = getAppTitle(displayName);
@@ -91,6 +96,11 @@ async function bootstrap(): Promise<void> {
           path: launch.filePath,
           content,
         });
+      } else {
+        await invoke('write_scratchpad', {
+          id: launch.scratchpadId,
+          content,
+        });
       }
     },
   });
@@ -105,6 +115,17 @@ async function bootstrap(): Promise<void> {
     onBlur: () => {
       void autoSave.flush().catch(() => undefined);
     },
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+      if (event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        if (tauri) {
+          void invoke('create_scratchpad_window');
+        }
+      }
+    }
   });
 
   window.addEventListener('blur', () => {
@@ -122,6 +143,11 @@ async function bootstrap(): Promise<void> {
       event.preventDefault();
       try {
         await autoSave.flush();
+        if (launch.mode === 'scratchpad') {
+          await invoke('prepare_scratchpad_close', {
+            id: launch.scratchpadId,
+          });
+        }
       } catch (err) {
         console.error('Failed to flush auto-save on close:', err);
       } finally {
