@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for MarkNote windows",
+  "windows": ["*"],
+  "permissions": [
+    "core:default"
+  ]
+}

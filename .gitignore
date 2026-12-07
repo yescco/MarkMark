@@ -1,0 +1,15 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.pnpm-store/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
