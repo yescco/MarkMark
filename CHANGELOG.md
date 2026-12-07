@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-07
+
+### Added
+- **Typora-style WYSIWYG Markdown editor**: Single-pane Milkdown GFM editor supporting headings, task checkboxes, tables, blockquotes, fenced code blocks, and lossless Markdown round-tripping.
+- **Inline Mermaid diagrams**: Automatic lazy SVG rendering for ```` ```mermaid ```` blocks with click-to-edit source mode and non-crashing inline syntax error notices.
+- **Zero-asset Base64 images**: Clipboard screenshot paste and local image drag-and-drop (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`) embed directly as `data:image/...;base64,...` data URIs.
+- **Keyboard-first `/` slash commands & table controls**: Floating `/` command menu for inserting headings, lists, checklists, code/Mermaid blocks, tables, blockquotes, and dividers, plus floating row/column table actions.
+- **Raw Markdown source toggle**: Switch cleanly between WYSIWYG and raw Markdown text with `Ctrl+/` or the titlebar button.
+- **Compact floating window chrome**: 34px frameless custom titlebar with save-status indicator, Always-On-Top pin (`Ctrl+Shift+P`), and Read-Only lock to prevent accidental edits.
+- **Multi-window `.md` opening & silent auto-save**: Open `.md`/`.markdown` files in independent windows with canonical path deduplication, single-instance forwarding, atomic writes, and silent flush on blur/close.
+- **Multi-scratchpad hot-exit**: Launch without arguments to restore active scratchpads across restarts, open new scratchpads with `Ctrl+N`, and close without confirmation prompts.
+- **Windows desktop packaging**: App icons and `.md`/`.markdown` bundle file associations for MSI and NSIS installers.
