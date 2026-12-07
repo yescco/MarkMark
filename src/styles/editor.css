@@ -27,19 +27,25 @@ body {
 
 .marknote-editor-scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 20px 24px 48px;
+  padding: 40px 24px 48px;
 }
 
 .marknote-editor-host {
+  position: relative;
   max-width: 780px;
   margin: 0 auto;
   min-height: 100%;
 }
 
+.marknote-editor-host .milkdown {
+  position: relative;
+}
+
 .marknote-prosemirror {
   outline: none;
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh - 112px);
   word-wrap: break-word;
 }
 
@@ -158,7 +164,7 @@ body {
 .marknote-prosemirror table {
   border-collapse: collapse;
   width: 100%;
-  margin: 1em 0;
+  margin: 2.35em 0 1em;
   font-size: 0.94em;
 }
 
@@ -187,4 +193,271 @@ body {
   display: block;
   margin: 0.75em 0;
   border-radius: 4px;
+}
+
+.marknote-source-editor {
+  display: block;
+  width: 100%;
+  max-width: 780px;
+  min-height: calc(100vh - 112px);
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--mn-text);
+  font-family: var(--mn-font-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.marknote-source-editor[hidden] {
+  display: none;
+}
+
+.marknote-source-editor[data-readonly='true'] {
+  cursor: default;
+}
+
+.marknote-mermaid-block {
+  margin: 1em 0;
+  border: 1px solid var(--mn-border);
+  border-radius: 8px;
+  background: var(--mn-surface);
+  overflow: hidden;
+}
+
+.marknote-mermaid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--mn-border);
+  font-size: 11.5px;
+  color: var(--mn-text-muted);
+}
+
+.marknote-mermaid-badge {
+  font-family: var(--mn-font-mono);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.marknote-mermaid-edit-btn {
+  border: 1px solid var(--mn-border);
+  border-radius: 4px;
+  background: var(--mn-bg);
+  color: var(--mn-text);
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.marknote-mermaid-edit-btn:hover {
+  background: var(--mn-surface-hover);
+}
+
+[data-readonly='true'] .marknote-mermaid-edit-btn {
+  display: none;
+}
+
+.marknote-mermaid-preview {
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+  background: var(--mn-bg);
+  cursor: pointer;
+}
+
+[data-readonly='true'] .marknote-mermaid-preview {
+  cursor: default;
+}
+
+.marknote-mermaid-preview svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.marknote-mermaid-block[data-mermaid-state='empty'] .marknote-mermaid-preview {
+  color: var(--mn-text-muted);
+  font-size: 13px;
+  padding: 18px 14px;
+}
+
+.marknote-mermaid-error {
+  padding: 10px 14px;
+  color: var(--mn-status-error);
+  background: var(--mn-bg);
+  font-family: var(--mn-font-mono);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.marknote-mermaid-editor {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: var(--mn-code-bg);
+  color: var(--mn-text);
+  font-family: var(--mn-font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.marknote-mermaid-editor[hidden],
+.marknote-mermaid-preview[hidden],
+.marknote-mermaid-error[hidden] {
+  display: none;
+}
+
+.marknote-slash-menu {
+  position: absolute;
+  z-index: 40;
+  min-width: 240px;
+  max-width: 290px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--mn-border);
+  border-radius: 8px;
+  background: var(--mn-bg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.marknote-slash-menu[data-show='false'] {
+  display: none;
+}
+
+.marknote-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mn-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.marknote-slash-item:hover,
+.marknote-slash-item[data-active='true'] {
+  background: var(--mn-accent-soft);
+}
+
+.marknote-slash-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1px solid var(--mn-border);
+  border-radius: 5px;
+  background: var(--mn-surface);
+  color: var(--mn-text-muted);
+  font-family: var(--mn-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.marknote-slash-item[data-active='true'] .marknote-slash-badge {
+  border-color: var(--mn-accent);
+  color: var(--mn-accent);
+}
+
+.marknote-slash-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.marknote-slash-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.marknote-slash-hint {
+  font-size: 11px;
+  color: var(--mn-text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marknote-slash-empty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--mn-text-muted);
+}
+
+.marknote-table-toolbar {
+  position: absolute;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  gap: 1px;
+  padding: 2px 4px;
+  border: 1px solid var(--mn-border);
+  border-radius: 6px;
+  background: var(--mn-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+.marknote-table-toolbar[data-show='false'] {
+  display: none;
+}
+
+.marknote-table-toolbar-sep {
+  width: 1px;
+  height: 13px;
+  margin: 0 2px;
+  flex-shrink: 0;
+  background: var(--mn-border);
+}
+
+.marknote-table-btn {
+  padding: 2px 5px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mn-text);
+  font-family: var(--mn-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.marknote-table-btn:hover:not(:disabled) {
+  background: var(--mn-surface-hover);
+}
+
+.marknote-table-btn--danger:hover:not(:disabled) {
+  color: var(--mn-status-error);
+  background: var(--mn-surface-hover);
+}
+
+.marknote-table-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }

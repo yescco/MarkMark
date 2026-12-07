@@ -12,6 +12,10 @@ import { commonmark, listItemSchema } from '@milkdown/preset-commonmark';
 import { gfm } from '@milkdown/preset-gfm';
 import type { EditorView } from '@milkdown/prose/view';
 import { $view, getMarkdown, replaceAll } from '@milkdown/utils';
+import { createImagePastePlugin, type ReadImageAsBase64 } from './imagePaste';
+import { createMermaidCodeBlockView, type MermaidRenderer } from './mermaidNode';
+import { configureSlashMenu, slashPlugin } from './slashMenu';
+import { createTableControlsPlugin } from './tableControls';
 
 const taskListItemView = $view(listItemSchema.node, () => (initialNode, view, getPos) => {
   let currentNode = initialNode;
@@ -82,6 +86,8 @@ export interface CreateEditorOptions {
   readOnly?: boolean;
   onChange?: (markdown: string) => void;
   onBlur?: () => void;
+  mermaidRenderer?: MermaidRenderer;
+  readImageAsBase64?: ReadImageAsBase64;
 }
 
 export interface MarkNoteEditorHandle {
@@ -136,10 +142,16 @@ export async function createMarkNoteEditor(
           options.onBlur?.();
         });
       }
+
+      configureSlashMenu(ctx);
     })
     .use(commonmark)
     .use(gfm)
     .use(taskListItemView)
+    .use(createMermaidCodeBlockView(options.mermaidRenderer))
+    .use(createImagePastePlugin({ readImageAsBase64: options.readImageAsBase64 }))
+    .use(slashPlugin)
+    .use(createTableControlsPlugin())
     .use(history)
     .use(listener)
     .create();
@@ -164,6 +176,7 @@ export async function createMarkNoteEditor(
       view.setProps({
         editable: () => !readOnly,
       });
+      view.dispatch(view.state.tr.setMeta('addToHistory', false));
     },
     getView,
     focus: (): void => {
