@@ -1,67 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="MarkMark">
   <defs>
-    <linearGradient id="ideaBg" x1="0.05" y1="0.95" x2="0.95" y2="0.05">
-      <stop offset="0%" stop-color="#087CFA" />
-      <stop offset="48%" stop-color="#6B57FF" />
-      <stop offset="100%" stop-color="#FE315D" />
-    </linearGradient>
-    <radialGradient id="ideaGlowTopRight" cx="85%" cy="15%" r="55%">
-      <stop offset="0%" stop-color="#FF5E97" stop-opacity="0.72" />
-      <stop offset="65%" stop-color="#FE315D" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="ideaGlowBottomLeft" cx="15%" cy="85%" r="55%">
-      <stop offset="0%" stop-color="#21D7FF" stop-opacity="0.68" />
-      <stop offset="65%" stop-color="#087CFA" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="darkPlate" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#14151B" />
-      <stop offset="100%" stop-color="#090A0E" />
-    </linearGradient>
-    <linearGradient id="barAccent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#E6ECFF" />
-    </linearGradient>
-    <filter id="plateShadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#05060A" flood-opacity="0.48" />
+    <filter id="tileShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="8" dy="16" stdDeviation="15" flood-color="#121214" flood-opacity="0.157" />
     </filter>
-    <clipPath id="outerClip">
-      <rect x="32" y="32" width="960" height="960" rx="216" />
-    </clipPath>
   </defs>
-
-  <g clip-path="url(#outerClip)">
-    <!-- Vibrant IDEA-style gradient outer tile -->
-    <rect x="32" y="32" width="960" height="960" fill="url(#ideaBg)" />
-    <rect x="32" y="32" width="960" height="960" fill="url(#ideaGlowTopRight)" />
-    <rect x="32" y="32" width="960" height="960" fill="url(#ideaGlowBottomLeft)" />
-
-    <!-- Subtle geometric ribbon facets -->
-    <polygon points="32,760 760,32 992,32 992,320 320,992 32,992" fill="#FFFFFF" opacity="0.06" />
-    <polygon points="480,32 992,544 992,992 240,992" fill="#0D1126" opacity="0.08" />
-
-    <!-- Signature inner dark rounded square -->
-    <rect
-      x="152"
-      y="152"
-      width="720"
-      height="720"
-      rx="92"
-      fill="url(#darkPlate)"
-      stroke="#FFFFFF"
-      stroke-opacity="0.1"
-      stroke-width="3"
-      filter="url(#plateShadow)"
-    />
-
-    <!-- Bold geometric "MM" monogram (exact vector paths, centered at x=512) -->
-    <g fill="#FFFFFF">
-      <!-- Left M: x=236..484 -->
-      <path d="M236 544 L236 268 L294 268 L360 392 L426 268 L484 268 L484 544 L434 544 L434 360 L374 468 L346 468 L286 360 L286 544 Z" />
-      <!-- Right M: x=540..788 -->
-      <path d="M540 544 L540 268 L598 268 L664 392 L730 268 L788 268 L788 544 L738 544 L738 360 L678 468 L650 468 L590 360 L590 544 Z" />
-    </g>
-
-    <!-- Signature IDEA-style bottom underscore bar -->
-    <rect x="236" y="652" width="248" height="44" rx="8" fill="url(#barAccent)" />
+  <!-- Rounded-square white tile -->
+  <rect x="46" y="46" width="932" height="932" rx="226"
+        fill="#FFFFFF" stroke="#E4E4E6" stroke-width="1.4" filter="url(#tileShadow)" />
+  <!-- Centred serif "M" (Times New Roman Bold outlines) -->
+  <g transform="translate(244.3703 699.3546) scale(0.276334 -0.276334)">
+    <path d="M976 462 1344 1356H1896V1319H1852Q1792 1319 1756 1298Q1731 1284 1716 1251Q1705 1227 1705 1126V232Q1705 128 1716.0 102.0Q1727 76 1761.0 56.5Q1795 37 1852 37H1896V0H1188V37H1232Q1292 37 1328 58Q1353 72 1368 106Q1379 130 1379 232V1237L859 0H835L307 1228V273Q307 173 312 150Q325 100 368.5 68.5Q412 37 505 37V0H41V37H55Q100 36 139.0 51.5Q178 67 198.0 93.0Q218 119 229 166Q231 177 231 268V1126Q231 1229 220.0 1254.5Q209 1280 175.0 1299.5Q141 1319 84 1319H41V1356H595Z" fill="#1B1B1D" />
   </g>
 </svg>
