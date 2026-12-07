@@ -4,6 +4,12 @@
   "description": "Default capability for MarkNote windows",
   "windows": ["*"],
   "permissions": [
-    "core:default"
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-destroy",
+    "core:window:allow-set-title",
+    "core:window:allow-minimize",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-start-dragging"
   ]
 }

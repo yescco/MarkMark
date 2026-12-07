@@ -66,16 +66,16 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 
 ## Task 3: Implement independent multi-window `.md` opening, path deduplication, and silent auto-save
 
-**Description:** Implement Rust IPC commands (`read_markdown_file`, `write_markdown_file_atomic`) and multi-window management (`window_mgr.rs` + `tauri-plugin-single-instance`) so CLI/Explorer `.md` paths open in independent windows (or focus the existing window if the canonical path is already open), and wire frontend debounced `autoSave.ts` that flushes silently on blur and window close with zero confirmation dialogs.
+**Description:** Implement Rust IPC commands (`read_markdown_file`, `write_markdown_file_atomic`) and multi-window management (`window_mgr.rs` + `single_instance.rs`) so CLI/Explorer `.md` paths open in independent windows (or focus the existing window if the canonical path is already open), and wire frontend debounced `autoSave.ts` that flushes silently on blur and window close with zero confirmation dialogs.
 
 **Acceptance criteria:**
-- [ ] Passing a `.md` path at launch or via second-instance invocation opens an independent window bound to that file
-- [ ] Opening the exact same canonical `.md` path focuses the existing window instead of opening a duplicate writer
-- [ ] Edits auto-save atomically within ~400ms of typing pause and flush immediately on `blur` / `closeRequested` with zero modal prompts
+- [x] Passing a `.md` path at launch or via second-instance invocation opens an independent window bound to that file
+- [x] Opening the exact same canonical `.md` path focuses the existing window instead of opening a duplicate writer
+- [x] Edits auto-save atomically within ~400ms of typing pause and flush immediately on `blur` / `closeRequested` with zero modal prompts
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` and `mise exec -- pnpm test -- tests/autoSave.test.ts`
-- [ ] Checks pass: `mise exec -- pnpm check` and `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml` and `mise exec -- pnpm test -- tests/autoSave.test.ts`
+- [x] Checks pass: `mise exec -- pnpm check` and `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
 - [ ] Manual check: Launch with a sample `.md` file, edit, close immediately, reopen and confirm edits persisted
 
 **Dependencies:** Task 1, Task 2
@@ -83,6 +83,7 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 **Files likely touched:**
 - `src-tauri/src/commands.rs`
 - `src-tauri/src/window_mgr.rs`
+- `src-tauri/src/single_instance.rs`
 - `src-tauri/src/lib.rs`
 - `src/persistence/autoSave.ts`
 - `tests/autoSave.test.ts`
@@ -92,7 +93,7 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 1–3
-- [ ] `cargo test`, `cargo clippy`, `pnpm test`, and `pnpm check` all pass
+- [x] `cargo test`, `cargo clippy`, `pnpm test`, and `pnpm check` all pass
 - [ ] Opening a `.md` file spawns an independent window and auto-saves edits silently on close
 
 ---

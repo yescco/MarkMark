@@ -10,16 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "title": "MarkNote",
-        "width": 860,
-        "height": 680,
-        "minWidth": 360,
-        "minHeight": 260,
-        "resizable": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
