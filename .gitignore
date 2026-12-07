@@ -14,5 +14,33 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local iteration task checklists
-tasks/
+# AI agent
+.agent/
+.agents/
+.aider*
+.amazonq/
+.antigravity/
+.augment/
+.claude/
+.cline/
+.codex/
+.continue/
+.copilot/
+.crush/
+.cursor/
+.devin/
+.devshim/
+.dsh/
+.factory/
+.gemini/
+.goose/
+.junie/
+.kilocode/
+.kimi/
+.kiro/
+.opencode/
+.qoder/
+.roo/
+.trae/
+.windsurf/
+.zcode/
