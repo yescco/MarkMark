@@ -20,9 +20,6 @@ mod tests {
     fn formats_default_and_document_titles() {
         assert_eq!(format_window_title(None), "MarkNote");
         assert_eq!(format_window_title(Some("  ")), "MarkNote");
-        assert_eq!(
-            format_window_title(Some("spec.md")),
-            "spec.md - MarkNote"
-        );
+        assert_eq!(format_window_title(Some("spec.md")), "spec.md - MarkNote");
     }
 }

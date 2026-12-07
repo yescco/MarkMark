@@ -16,7 +16,7 @@ Plan reference: [plan.md](plan.md) | Spec reference: [SPEC.md](../SPEC.md)
 
 **Verification:**
 - [x] Tests pass: `mise exec -- pnpm test` and `cargo test --manifest-path src-tauri/Cargo.toml`
-- [x] Checks pass: `mise exec -- pnpm check` and `cargo check --manifest-path src-tauri/Cargo.toml` (Note: `clippy`/`rustfmt` components are not installed in the local Rust toolchain)
+- [x] Checks pass: `mise exec -- pnpm check`, `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`, and `cargo fmt --manifest-path src-tauri/Cargo.toml --check`
 - [x] Build succeeds: `mise exec -- pnpm build`
 
 **Dependencies:** None
