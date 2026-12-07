@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-07
+
+### Fixed
+- **Embedded HTML & `<details>` rendering**: Render `<details>` / `<summary>` blocks (both multi-block Markdown containers and single-block containers), aligned block containers (`<div align="...">`, `<center>`, `<p align="...">`), linked badge images (`<a><img></a>`), table `<img>` tags, inline formatting HTML tags (`<b>`, `<kbd>`, `<u>`, `<sub>`, `<sup>`, `<mark>`, `<br/>`), and hidden HTML comments (`<!-- ... -->`) in WYSIWYG mode while preserving Markdown round-tripping.
+- **HTML sanitization**: Added allowlist-based HTML and inline CSS sanitization blocking `<script>`, `<iframe>`, `on*` event attributes, unsafe CSS (`url(...)`, `expression(...)`, escapes), and `javascript:` / `vbscript:` links, while enforcing `rel="noopener noreferrer"` on `target="_blank"` links.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
