@@ -195,6 +195,72 @@ body {
   border-radius: 4px;
 }
 
+.marknote-prosemirror td img:not(.ProseMirror-separator),
+.marknote-prosemirror th img:not(.ProseMirror-separator),
+.marknote-html-inline img:not(.ProseMirror-separator) {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0;
+}
+
+.marknote-html-comment[hidden] {
+  display: none;
+}
+
+.marknote-html-inline kbd {
+  font-family: var(--mn-font-mono);
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border: 1px solid var(--mn-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--mn-surface);
+}
+
+.marknote-html-inline mark {
+  background: var(--mn-accent-soft);
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.marknote-html-container[data-align='center'] img:not(.ProseMirror-separator) {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.marknote-details {
+  margin: 0.75em 0;
+  border: 1px solid var(--mn-border);
+  border-radius: 6px;
+  background: var(--mn-surface);
+}
+
+.marknote-details-summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 500;
+  user-select: none;
+}
+
+.marknote-details[open] > .marknote-details-summary {
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.marknote-details-content {
+  padding: 10px 14px;
+  background: var(--mn-bg);
+  border-radius: 0 0 6px 6px;
+}
+
+.marknote-details-content > :first-child {
+  margin-top: 0;
+}
+
+.marknote-details-content > :last-child {
+  margin-bottom: 0;
+}
+
 .marknote-source-editor {
   display: block;
   width: 100%;

@@ -12,6 +12,7 @@ import { commonmark, listItemSchema } from '@milkdown/preset-commonmark';
 import { gfm } from '@milkdown/preset-gfm';
 import type { EditorView } from '@milkdown/prose/view';
 import { $view, getMarkdown, replaceAll } from '@milkdown/utils';
+import { configureHtmlSupport, htmlSupportPlugins } from './htmlSupport';
 import { createImagePastePlugin, type ReadImageAsBase64 } from './imagePaste';
 import { createMermaidCodeBlockView, type MermaidRenderer } from './mermaidNode';
 import { configureSlashMenu, slashPlugin } from './slashMenu';
@@ -144,9 +145,11 @@ export async function createMarkNoteEditor(
       }
 
       configureSlashMenu(ctx);
+      configureHtmlSupport(ctx);
     })
     .use(commonmark)
     .use(gfm)
+    .use(htmlSupportPlugins)
     .use(taskListItemView)
     .use(createMermaidCodeBlockView(options.mermaidRenderer))
     .use(createImagePastePlugin({ readImageAsBase64: options.readImageAsBase64 }))
