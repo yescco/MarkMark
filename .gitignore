@@ -13,6 +13,7 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+.openidea/
 
 # AI agent
 .agent/
