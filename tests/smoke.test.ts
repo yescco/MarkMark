@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   getAppTitle,
@@ -43,5 +45,27 @@ describe('MarkMark bootstrap', () => {
     const afterDisposeEvent = new Event('contextmenu', { cancelable: true });
     expect(target.dispatchEvent(afterDisposeEvent)).toBe(true);
     expect(afterDisposeEvent.defaultPrevented).toBe(false);
+  });
+
+  it('keeps editor min-height within scroll container viewport without empty-doc overflow', () => {
+    const editorCss = readFileSync(resolve(process.cwd(), 'src/styles/editor.css'), 'utf8');
+
+    const scrollBlock = /\.marknote-editor-scroll\s*\{([^}]*)\}/.exec(editorCss)?.[1];
+    expect(scrollBlock).toBeDefined();
+    const paddingMatch = /padding:\s*(\d+)px\s+\d+px\s+(\d+)px\s*;/.exec(scrollBlock!);
+    expect(paddingMatch).not.toBeNull();
+    const verticalPadding = Number(paddingMatch![1]) + Number(paddingMatch![2]);
+
+    for (const selector of ['.marknote-prosemirror', '.marknote-source-editor']) {
+      const escaped = selector.replace('.', '\\.');
+      const block = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(editorCss)?.[1];
+      expect(block).toBeDefined();
+      const minHeightMatch =
+        /min-height:\s*calc\(\s*100vh\s*-\s*var\(--mn-titlebar-height(?:\s*,\s*\d+px)?\)\s*-\s*(\d+)px\s*\)\s*;/.exec(
+          block!,
+        );
+      expect(minHeightMatch).not.toBeNull();
+      expect(Number(minHeightMatch![1])).toBeGreaterThanOrEqual(verticalPadding);
+    }
   });
 });

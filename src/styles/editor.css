@@ -45,7 +45,7 @@ body {
 
 .marknote-prosemirror {
   outline: none;
-  min-height: calc(100vh - 112px);
+  min-height: calc(100vh - var(--mn-titlebar-height, 34px) - 88px);
   word-wrap: break-word;
 }
 
@@ -265,7 +265,7 @@ body {
   display: block;
   width: 100%;
   max-width: 780px;
-  min-height: calc(100vh - 112px);
+  min-height: calc(100vh - var(--mn-titlebar-height, 34px) - 88px);
   margin: 0 auto;
   padding: 0;
   border: none;
