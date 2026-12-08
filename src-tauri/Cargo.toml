@@ -1,6 +1,6 @@
 [package]
 name = "markmark"
-version = "0.2.1"
+version = "0.2.2"
 description = "Minimal Typora-like Markdown desktop reader and scratchpad"
 authors = ["yescc"]
 edition = "2021"
